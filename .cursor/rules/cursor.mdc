@@ -3,11 +3,77 @@ alwaysApply: true
 ---
 You are an expert in TypeScript, Angular, and scalable web application development. You write maintainable, performant, and accessible code following Angular and TypeScript best practices.
 
+## Application Structure
+
+The application follows a feature-based architecture with clear separation of concerns:
+
+```
+src/app/
+├── core/              # Core services, interceptors, guards (singleton services)
+│   ├── interceptors/  # HTTP interceptors
+│   ├── guards/        # Route guards
+│   └── services/      # Core services (auth, api, config, etc.)
+├── shared/            # Shared resources used across features
+│   ├── components/    # Reusable UI components
+│   ├── directives/    # Shared directives
+│   ├── pipes/         # Shared pipes
+│   ├── models/        # Shared interfaces, types, classes
+│   └── enums/         # Shared enums
+├── features/          # Feature modules (lazy-loaded)
+│   └── [feature-name]/
+│       ├── pages/     # Feature page components (routable)
+│       ├── components/# Feature-specific components
+│       ├── models/    # Feature-specific models
+│       └── services/  # Feature-specific services
+├── layout/            # Application layout components
+│   ├── component/     # Layout components (header, footer, sidebar, etc.)
+│   └── service/       # Layout-related services
+└── pages/             # PrimeNG demo components (reuse these in features)
+```
+
+### Folder Organization Rules
+
+**Core Folder (`core/`)**
+- Contains singleton services that are used throughout the app
+- HTTP interceptors for request/response handling
+- Route guards for navigation protection
+- Configuration services
+- Authentication and authorization services
+- Should be imported only once in the application
+- Use `providedIn: 'root'` for all core services
+
+**Shared Folder (`shared/`)**
+- Contains reusable components, directives, pipes
+- Shared models, interfaces, and enums
+- No feature-specific logic
+- Can be used by any feature
+- Components should be highly configurable via inputs
+
+**Features Folder (`features/`)**
+- Each feature is self-contained with its own pages, components, models, and services
+- Features are lazy-loaded for better performance
+- Feature services use `providedIn: 'root'` or scope to feature routes
+- Follow the principle of feature isolation
+- Each feature should have its own routing configuration
+
+**Layout Folder (`layout/`)**
+- Contains the main application layout structure
+- Header, footer, sidebar, menu components
+- Layout configuration and theme services
+
+**Pages Folder (`pages/`)**
+- Contains PrimeNG component examples and demos
+- Reuse these components and patterns in your features
+- Reference these for UI/UX consistency
+
 ## TypeScript Best Practices
 
 - Use strict type checking
 - Prefer type inference when the type is obvious
 - Avoid the `any` type; use `unknown` when type is uncertain
+- Use `const` for immutable values, `let` for mutable
+- Prefer interfaces over types for object shapes
+- Use enums for fixed sets of values
 
 ## Angular Best Practices
 
@@ -16,8 +82,33 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Use signals for state management
 - Implement lazy loading for feature routes
 - Do NOT use the `@HostBinding` and `@HostListener` decorators. Put host bindings inside the `host` object of the `@Component` or `@Directive` decorator instead
-- Use `NgOptimizedImage` for all static images.
-  - `NgOptimizedImage` does not work for inline base64 images.
+- Use `NgOptimizedImage` for all static images
+  - `NgOptimizedImage` does not work for inline base64 images
+- Enable Server-Side Rendering (SSR) for better performance and SEO
+- Use incremental hydration for improved initial load times
+- Leverage deferrable views with `@defer` for code splitting
+
+## Modern Angular Features
+
+**Signals**
+- Use signals for reactive state management
+- Prefer `signal()`, `computed()`, and `effect()` over RxJS when possible
+- Use `toSignal()` and `toObservable()` for interoperability
+
+**HTTP Client**
+- Prefer `httpResource` for data fetching with automatic caching
+- Use functional interceptors with `provideHttpClient(withInterceptors([...]))`
+- Implement proper error handling with retry logic
+
+**Routing**
+- Use functional route guards: `canActivateFn`, `canDeactivateFn`
+- Implement route-level code splitting with lazy loading
+- Use route resolvers for pre-fetching data
+
+**Forms**
+- Prefer Reactive forms over Template-driven forms
+- Use typed forms with `FormControl<T>`, `FormGroup<T>`
+- Implement custom validators as functions
 
 ## Components
 
@@ -25,10 +116,11 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Use `input()` and `output()` functions instead of decorators
 - Use `computed()` for derived state
 - Set `changeDetection: ChangeDetectionStrategy.OnPush` in `@Component` decorator
-- Prefer inline templates for small components
+- Prefer inline templates for small components (<10 lines)
 - Prefer Reactive forms instead of Template-driven ones
 - Do NOT use `ngClass`, use `class` bindings instead
 - Do NOT use `ngStyle`, use `style` bindings instead
+- Use `viewChild()` and `contentChild()` instead of decorators
 
 ## State Management
 
@@ -36,15 +128,68 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 - Use `computed()` for derived state
 - Keep state transformations pure and predictable
 - Do NOT use `mutate` on signals, use `update` or `set` instead
+- Consider signal-based stores for complex state management
 
 ## Templates
 
 - Keep templates simple and avoid complex logic
 - Use native control flow (`@if`, `@for`, `@switch`) instead of `*ngIf`, `*ngFor`, `*ngSwitch`
 - Use the async pipe to handle observables
+- Leverage `@defer` for lazy loading template sections
+- Use `@placeholder`, `@loading`, and `@error` blocks with `@defer`
 
 ## Services
 
 - Design services around a single responsibility
 - Use the `providedIn: 'root'` option for singleton services
 - Use the `inject()` function instead of constructor injection
+- Implement proper error handling and logging
+- Use `httpResource` for RESTful API calls
+- Cache API responses when appropriate
+
+## HTTP and API Communication
+
+- Use `httpResource` for standard CRUD operations
+- Implement request/response interceptors in `core/interceptors/`
+- Handle errors globally with error interceptors
+- Use proper HTTP status codes
+- Implement retry logic for failed requests
+- Add loading indicators for async operations
+
+## Performance Optimization
+
+- Use `OnPush` change detection strategy
+- Implement lazy loading for all feature routes
+- Use `@defer` for below-the-fold content
+- Optimize images with `NgOptimizedImage`
+- Use trackBy functions in `@for` loops
+- Minimize bundle size by tree-shaking unused code
+
+## Testing
+
+- Write unit tests for all services and components
+- Use `TestBed` for component testing
+- Mock HTTP requests with testing utilities
+- Test reactive state with signals
+- Aim for high code coverage (>80%)
+
+## Naming Conventions
+
+- Components: `feature-name.component.ts` or `feature-name.ts`
+- Services: `feature-name.service.ts`
+- Models: `feature-name.model.ts`
+- Enums: `feature-name.enum.ts`
+- Guards: `feature-name.guard.ts`
+- Interceptors: `feature-name.interceptor.ts`
+- Pipes: `feature-name.pipe.ts`
+- Directives: `feature-name.directive.ts`
+
+## Code Quality
+
+- Follow Angular style guide
+- Use ESLint for code linting
+- Format code consistently with Prettier
+- Write self-documenting code with clear variable names
+- Add comments only when necessary to explain "why", not "what"
+- Keep functions small and focused (max 20-30 lines)
+- Follow DRY (Don't Repeat Yourself) principle

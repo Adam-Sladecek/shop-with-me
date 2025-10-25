@@ -1,0 +1,4 @@
+# Core Services
+
+Place core singleton services here (auth, api, config, etc.)
+

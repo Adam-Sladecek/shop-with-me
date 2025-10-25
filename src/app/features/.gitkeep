@@ -1,0 +1,9 @@
+# Features
+
+Create feature folders here. Each feature should contain:
+- pages/
+- components/
+- models/
+- services/
+- [feature-name].routes.ts
+
